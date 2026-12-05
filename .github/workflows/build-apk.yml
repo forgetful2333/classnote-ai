@@ -10,6 +10,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -21,7 +23,7 @@ jobs:
           cache: 'npm'
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -50,4 +52,23 @@ jobs:
         with:
           name: classnote-ai-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 30
+          retention-days: 90
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk ClassNote-AI.apk
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+            cp ClassNote-AI.apk "ClassNote-AI-${TAG}.apk"
+            gh release create "$TAG" "ClassNote-AI-${TAG}.apk" \
+              --title "课记 AI $TAG" \
+              --notes "课记 AI（ClassNote AI）安卓安装包，直接下载 .apk 安装即可（永久保留）。" \
+              || gh release upload "$TAG" "ClassNote-AI-${TAG}.apk" --clobber
+          else
+            gh release create v1.0.0 ClassNote-AI.apk \
+              --title "课记 AI v1.0.0 (最新版)" \
+              --notes "课记 AI（ClassNote AI）安卓安装包，永久保留，直接下载 ClassNote-AI.apk 安装到安卓手机即可。" \
+              || gh release upload v1.0.0 ClassNote-AI.apk --clobber
+          fi

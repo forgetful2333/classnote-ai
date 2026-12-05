@@ -18,4 +18,4 @@ npm run dev
 ## 通过 GitHub 免费云端打包安卓 `.apk`（3 步）
 1. 注册/登录免费的 [GitHub](https://github.com) 账号，新建一个仓库（公开或私密均可，免费账号完全够用）。
 2. 将本项目代码上传（Push）到该仓库的 `main` 分支。
-3. 打开仓库顶部的 **Actions** 页面，点击 **Build Android APK** 工作流（每次推送代码会自动运行，也可点 **Run workflow** 手动触发）。等待约 3–5 分钟构建完成后，在页面底部的 **Artifacts** 下载 `classnote-ai-debug-apk`，解压出 `.apk` 传到安卓手机安装即可。
+3. 等待 **Actions → Build Android APK** 自动编译完成后（约 2–3 分钟），直接在仓库主页右侧的 **Releases** 页面永久下载 **`ClassNote-AI.apk`** 传到安卓手机安装即可。
